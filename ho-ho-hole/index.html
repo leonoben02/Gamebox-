@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ho-Ho-Hole</title>
+<meta name="claude:search" content="Ho-Ho-Hole ist ein chaotisches 3D-Physik-Golfspiel mit Weihnachtsthema für Erwachsene, gespielt im Hochformat mit einem Finger: ziehen, zielen, loslassen. In jedem Level bist du etwas anderes, mal Christbaumkugel, mal Loch, mal betrunkener Weihnachtsmann. Kitschig-gemütliche Büroweihnachtsfeier mit Lichterketten, frechem Erzähler und viel Zerstörung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: frech, warm, ein bisschen betrunken – Weihnachtsfeier, die eskaliert.
+   IDEA: eine kitschige Weihnachtskarte, in der eine Physik-Golfrunde passiert.
+   PICTURE: das 3D-Diorama selbst, bildschirmfüllend, Lichterketten und Schnee.
+   COLOUR and TYPE: Nachtblau, Weihnachtsrot, Kerzengold; Lilita One + Nunito.
+   LAYOUT: Hochformat, HUD oben, Erzähler-Sprechblase darunter, Knöpfe unten. */
+:root{--night:#0f1b2d;--red:#c8243a;--red2:#8e1426;--gold:#f6c560;--cream:#fff4e0;--pine:#1d5a40;--ink:#fff4e0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(10,6,20,.55))}
+h1,h2,h3,.btn,.lil{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--red);color:var(--cream);font-size:20px;box-shadow:0 4px 0 var(--red2),0 10px 24px rgba(0,0,0,.35);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+.btn.gold{background:var(--gold);color:#3a1d06;box-shadow:0 4px 0 #b27b1c,0 10px 24px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,244,224,.12);box-shadow:none;border:2px solid rgba(255,244,224,.35)}
+.btn:focus-visible,.ic:focus-visible,.lv:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* screens */
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px);text-align:center;z-index:20}
+.scr.on{display:flex}
+.dim{background:linear-gradient(rgba(12,10,28,.35),rgba(12,10,28,.82))}
+#title h1{font-size:clamp(56px,17vw,96px);line-height:.92;margin:0;color:var(--cream);text-shadow:0 5px 0 var(--red2),0 0 40px rgba(246,197,96,.5);transform:rotate(-4deg)}
+#title h1 span{display:block;color:var(--gold);font-size:.55em;transform:rotate(3deg);margin-top:6px}
+#title .tag{max-width:320px;margin:22px auto 26px;font-size:17px;opacity:.92}
+.badge{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:var(--gold);color:#3a1d06;font-weight:800;font-size:13px}
+.col{display:flex;flex-direction:column;gap:12px;width:min(300px,100%)}
+#loading{margin-top:16px;font-size:14px;opacity:.75}
+/* story */
+#story{justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+.panel{width:min(420px,100%);background:var(--cream);color:#2a1418;border-radius:18px;padding:20px 20px 16px;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.25),0 20px 50px rgba(0,0,0,.5);border:4px solid #2a1418;position:relative}
+.panel .num{position:absolute;top:-16px;left:16px;background:var(--red);color:var(--cream);font-family:"Lilita One";padding:3px 12px;border-radius:8px;border:3px solid #2a1418;font-size:15px}
+.panel p{margin:4px 0 14px;font-size:18px;font-weight:700;line-height:1.4}
+.panel .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel .skip{background:none;border:0;color:#7a4a50;font-weight:800;min-height:44px;padding:0 6px;cursor:pointer}
+/* level select */
+#select h2{font-size:clamp(34px,9vw,48px);margin:0 0 6px;color:var(--gold)}
+#select .sub{margin:0 0 18px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(420px,100%)}
+.lv{position:relative;text-align:left;border:0;border-radius:16px;padding:14px 12px 12px;background:rgba(255,244,224,.1);border:2px solid rgba(255,244,224,.22);min-height:118px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.lv b{font-family:"Lilita One";font-size:30px;line-height:1;color:var(--gold)}
+.lv span{font-weight:800;font-size:15px;line-height:1.2}
+.lv small{font-size:13px;opacity:.8;margin-top:auto}
+.lv.lock{opacity:.4;cursor:not-allowed}
+.lv .st{position:absolute;top:12px;right:12px;width:22px;height:22px}
+/* level card + win */
+.card{width:min(380px,100%);background:linear-gradient(160deg,#2a1830,#1a1426);border:3px solid var(--gold);border-radius:22px;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card .k{color:var(--gold);font-weight:800;font-size:14px}
+.card h2{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:4px 0 12px;text-wrap:balance}
+.card p{margin:6px 0;font-size:17px}
+.card .role{font-weight:800;font-size:18px}
+.card .hint{opacity:.75;font-size:14px;margin-top:16px}
+.stats{display:flex;justify-content:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.stats div{background:rgba(255,244,224,.1);border-radius:12px;padding:8px 14px;min-width:84px}
+.stats b{display:block;font-family:"Lilita One";font-size:28px;color:var(--gold);line-height:1.1}
+.stats small{font-size:13px;opacity:.8}
+.quote{font-style:italic;font-weight:700;margin:12px 0 18px!important}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:none;z-index:10;pointer-events:none}
+#hud.on{display:block}
+.bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{background:rgba(15,12,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;padding:7px 12px;border:1px solid rgba(255,244,224,.15)}
+#lvname{font-family:"Lilita One";font-size:18px;line-height:1.1}
+#lvname small{display:block;font-family:Nunito;font-weight:700;font-size:13px;opacity:.8}
+#shots{text-align:right;font-weight:800;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#shots b{font-family:"Lilita One";font-size:24px;color:var(--gold);font-weight:400}
+.star{width:24px;height:24px;flex:none}
+.star path{fill:none;stroke:rgba(255,244,224,.55);stroke-width:2}
+.star.got path{fill:var(--gold);stroke:var(--gold)}
+#narr{margin:10px auto 0;max-width:440px;background:var(--cream);color:#2a1418;border-radius:16px;padding:10px 14px;border:3px solid #2a1418;box-shadow:0 6px 0 rgba(0,0,0,.25);font-weight:700;font-size:15px;line-height:1.32;opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .25s,transform .25s}
+#narr.on{opacity:1;transform:none}
+#narr i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--red);margin-bottom:2px}
+#ctrl{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px);display:none;justify-content:space-between;z-index:10;pointer-events:none}
+#ctrl.on{display:flex}
+.ic{pointer-events:auto;width:52px;height:52px;border-radius:50%;border:0;background:rgba(15,12,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;border:1px solid rgba(255,244,224,.18)}
+.ic svg{width:24px;height:24px;stroke:var(--cream);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ic.off svg .w{display:none}
+#help{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);font-weight:800;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:9;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#help.on{opacity:.9}
+.lbl{position:fixed;left:0;top:0;z-index:8;pointer-events:none;background:var(--gold);color:#3a1d06;font-weight:800;font-size:14px;padding:5px 10px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 4px 12px rgba(0,0,0,.4);transition:opacity .4s}
+#final .card{border-color:var(--red)}
+@media (prefers-reduced-motion:reduce){#narr{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vign"></div>
+
+<section id="title" class="scr on dim">
+  <h1>Ho-Ho-Hole<span>Die Betriebsfeier</span></h1>
+  <p class="tag">Ein Physik-Golfspiel für Erwachsene, die sich Weihnachten verdient haben. Oder eben nicht.</p>
+  <div class="col">
+    <button class="btn gold" id="bPlay" disabled>Lade Glühwein …</button>
+    <button class="btn ghost" id="bSelect">Level wählen</button>
+    <button class="btn ghost" id="bStory">Story ansehen</button>
+  </div>
+  <span class="badge">Ab 18 · enthält Schweinkram</span>
+  <p id="loading">3D-Engine wird geladen …</p>
+</section>
+
+<section id="story" class="scr">
+  <div class="panel"><span class="num" id="sNum">1/4</span><p id="sText"></p>
+    <div class="row"><button class="skip" id="sSkip">Überspringen</button><button class="btn" id="sNext">Weiter</button></div></div>
+</section>
+
+<section id="select" class="scr dim">
+  <h2>Welt 1: Die Betriebsfeier</h2>
+  <p class="sub">Sechs Löcher bis zur Bescherung.</p>
+  <div class="grid" id="grid"></div>
+  <div style="margin-top:18px"><button class="btn ghost" id="selBack">Zurück</button></div>
+</section>
+
+<section id="lcard" class="scr dim">
+  <div class="card">
+    <div class="k" id="lcNum">Loch 1 von 6</div>
+    <h2 id="lcName"></h2>
+    <p class="role" id="lcRole"></p>
+    <p id="lcGoal"></p>
+    <p class="hint">Par <span id="lcPar"></span> · Irgendwo versteckt sich ein Stern.</p>
+    <div style="margin-top:18px"><button class="btn gold" id="lcGo">Los geht's</button></div>
+  </div>
+</section>
+
+<section id="win" class="scr dim">
+  <div class="card">
+    <div class="k" id="wK">Eingelocht!</div>
+    <h2 id="wTitle"></h2>
+    <div class="stats" id="wStats"></div>
+    <p class="quote" id="wQuote"></p>
+    <div class="col" style="margin:0 auto">
+      <button class="btn gold" id="wNext">Nächstes Loch</button>
+      <button class="btn ghost" id="wAgain">Nochmal</button>
+    </div>
+  </div>
+</section>
+
+<section id="final" class="scr dim">
+  <div class="card">
+    <div class="k">Welt 1 geschafft</div>
+    <h2>Frohe Weihnachten, du Wrack.</h2>
+    <p id="fText">Das Büro ist ein Trümmerfeld. Karl und Sabine sind verlobt. Der Chef sitzt im Schlitten und weint leise in seinen Bart. Mrs. Claus hat die Schlösser getauscht.</p>
+    <div class="stats" id="fStats"></div>
+    <p class="quote">Nächster Halt: der Glühweinmarkt. Fortsetzung folgt.</p>
+    <div class="col" style="margin:0 auto"><button class="btn gold" id="fMenu">Zum Menü</button></div>
+  </div>
+</section>
+
+<div id="hud">
+  <div class="bar">
+    <div class="pill" id="lvname">–</div>
+    <div class="pill" id="shots"><span>Schläge <b id="shotN">0</b></span><svg class="star" id="hudStar" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg></div>
+  </div>
+  <div id="narr"><i>Der Erzähler</i><p style="margin:0"></p></div>
+</div>
+<div id="help">Ziehen und loslassen, wie eine Steinschleuder</div>
+<div id="ctrl">
+  <button class="ic" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="ic" id="bSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button class="ic" id="bReset" aria-label="Level neu starten"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+}}
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
